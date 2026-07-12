@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Events{% endblock %}
+{% block heading %}Events{% endblock %}
+{% block tagline %}Create, edit and publish events for people to discover and reserve.{% endblock %}
+{% block content %}
+
+<div class="section-title">
+  <h2>All events ({{ events|length }})</h2>
+  {% if can('events') in ['full','own'] %}
+  <a class="btn" href="{{ url_for('event_new') }}">+ New event</a>
+  {% endif %}
+</div>
+
+<div class="card">
+  {% if events %}
+  <table>
+    <thead><tr><th>Name</th><th>Date / time</th><th>Venue</th><th>Category</th><th>Capacity</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for e in events %}
+      <tr>
+        <td><b>{{ e['name'] }}</b><br><span class="muted" style="font-size:11.5px">{{ e['description'] }}</span></td>
+        <td>{{ e['date'] }}<br>{{ e['time'] }}</td>
+        <td>{{ e['venue_name'] or '—' }}</td>
+        <td>{{ e['category'] }}</td>
+        <td>{{ e['res_count'] }}/{{ e['capacity'] }}</td>
+        <td><span class="pill {{ 'open' if e['status']=='Open' else 'closed' }}">{{ e['status'] }}</span></td>
+        <td class="row-actions">
+          {% if can('events') in ['full','own'] %}
+          <a class="btn secondary sm" href="{{ url_for('event_edit', event_id=e['id']) }}">Edit</a>
+          <form class="inline" method="post" action="{{ url_for('event_delete', event_id=e['id']) }}" onsubmit="return confirm('Delete this event?');">
+            <button class="btn danger sm" type="submit">Delete</button>
+          </form>
+          {% endif %}
+          {% if can('reservations') == 'own' and e['id'] not in my_reservations and e['status']=='Open' %}
+            {% if current_user['role'] == 'Vendor' %}
+            <form class="inline vendor-reserve" method="post" action="{{ url_for('event_reserve', event_id=e['id']) }}">
+              <input type="text" name="stall_notes" placeholder="What will your stall offer?" required
+                     style="width:170px; display:inline-block; padding:6px 8px; font-size:12px;">
+              <button class="btn sm" type="submit">Reserve a stall</button>
+            </form>
+            {% else %}
+            <form class="inline" method="post" action="{{ url_for('event_reserve', event_id=e['id']) }}">
+              <button class="btn sm" type="submit">Reserve a seat</button>
+            </form>
+            {% endif %}
+          {% elif can('reservations') == 'own' and e['id'] in my_reservations %}
+          <span class="muted" style="font-size:11.5px; padding:5px 0;">{{ 'Stall reserved' if current_user['role'] == 'Vendor' else 'Reserved' }}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">No events found for your role.</div>
+  {% endif %}
+</div>
+{% endblock %}

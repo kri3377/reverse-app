@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block tagline %}A snapshot of everything happening across Reserve right now.{% endblock %}
+{% block content %}
+
+<div class="grid g4">
+  <div class="card stat"><div class="num">{{ open_events }}</div><div class="lbl">Open events</div></div>
+  <div class="card stat"><div class="num">{{ total_res }}</div><div class="lbl">Total reservations</div></div>
+  <div class="card stat"><div class="num">{{ avg_rating if avg_rating else '—' }}</div><div class="lbl">Average rating</div></div>
+  <div class="card stat"><div class="num">{{ my_notifs }}</div><div class="lbl">Notifications for you</div></div>
+</div>
+
+<div class="section-title">
+  <h2>Upcoming events</h2>
+  {% if can('events') in ['full','own'] %}
+  <a class="btn" href="{{ url_for('event_new') }}">+ New event</a>
+  {% endif %}
+</div>
+<div class="card">
+  {% if upcoming %}
+  <table>
+    <thead><tr><th>Event</th><th>Date</th><th>Venue</th><th>Reservations</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for e in upcoming %}
+      <tr>
+        <td><b>{{ e['name'] }}</b><br><span class="muted" style="font-size:11.5px">{{ e['category'] }}</span></td>
+        <td>{{ e['date'] }}<br><span class="muted" style="font-size:11.5px">{{ e['time'] }}</span></td>
+        <td>{{ e['venue_name'] or '—' }}</td>
+        <td>{{ e['res_count'] }} / {{ e['capacity'] }}</td>
+        <td><span class="pill {{ 'open' if e['status']=='Open' else 'closed' }}">{{ e['status'] }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">No upcoming events yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

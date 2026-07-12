@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit venue' if venue else 'New venue' }}{% endblock %}
+{% block heading %}{{ 'Edit venue' if venue else 'Add venue' }}{% endblock %}
+{% block tagline %}{{ 'Update the details below.' if venue else 'Register a new venue for event planning.' }}{% endblock %}
+{% block content %}
+
+<div class="card" style="max-width:520px;">
+  <form method="post">
+    <label class="f">Venue name</label>
+    <input type="text" name="name" value="{{ venue['name'] if venue else '' }}" required>
+
+    <label class="f">Address</label>
+    <input type="text" name="address" value="{{ venue['address'] if venue else '' }}" required>
+
+    <div class="form-grid">
+      <div><label class="f">Capacity</label><input type="number" name="capacity" value="{{ venue['capacity'] if venue else 100 }}" min="1" required></div>
+      <div>
+        <label class="f">Availability</label>
+        <select name="available">
+          <option value="true" {{ 'selected' if not venue or venue['available'] }}>Available</option>
+          <option value="false" {{ 'selected' if venue and not venue['available'] }}>Booked</option>
+        </select>
+      </div>
+    </div>
+
+    <label class="f">Facilities</label>
+    <input type="text" name="facilities" value="{{ venue['facilities'] if venue else '' }}" placeholder="Parking, AV system, catering...">
+
+    <div style="margin-top:20px; display:flex; gap:10px; justify-content:flex-end;">
+      <a class="btn secondary" href="{{ url_for('venues_list') }}">Cancel</a>
+      <button class="btn" type="submit">{{ 'Save changes' if venue else 'Add venue' }}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

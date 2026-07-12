@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign in — Reserve</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-card auth-card-wide">
+    <div class="brand"><span class="mark">✺</span><span class="brand-name">Reserve</span></div>
+    <h1>Welcome back</h1>
+    <div class="sub">Choose your role, then sign in.</div>
+
+    <div class="role-tabs">
+      {% for r in roles %}
+      <a class="role-tab {{ 'active' if r == role }}" href="{{ url_for('login', role=r) }}">{{ r }}</a>
+      {% endfor %}
+    </div>
+    <div class="role-blurb">{{ role_info[role] }}</div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}" style="margin-top:14px;">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="post">
+      <input type="hidden" name="role" value="{{ role }}">
+      <label class="f">Email</label>
+      <input type="email" name="email" required autofocus>
+      <label class="f">Password</label>
+      <input type="password" name="password" required>
+      <div style="margin-top:18px;"><button class="btn" style="width:100%;" type="submit">Sign in as {{ role }}</button></div>
+    </form>
+    <div class="switch">No account yet? <a href="{{ url_for('register') }}">Register</a></div>
+
+    <div class="demo-box">
+      Demo {{ role }} account (password shown) —<br>
+      {{ demo_creds[role][0] }} / {{ demo_creds[role][1] }}
+    </div>
+  </div>
+</div>
+</body>
+</html>

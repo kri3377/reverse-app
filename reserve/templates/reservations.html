@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Reservations{% endblock %}
+{% block heading %}Reservations{% endblock %}
+{% block tagline %}View, approve, modify or cancel seat and vendor stall reservations.{% endblock %}
+{% block content %}
+
+<div class="section-title"><h2>Reservations ({{ reservations|length }})</h2></div>
+
+<div class="card">
+  {% if reservations %}
+  <table>
+    <thead><tr><th>Event</th><th>Person</th><th>Type</th><th>Reserved on</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for r in reservations %}
+      <tr>
+        <td>{{ r['event_name'] }}</td>
+        <td>{{ r['user_name'] }}</td>
+        <td>
+          <span class="pill {{ 'vendor' if r['type']=='Vendor' else 'attendee' }}">{{ 'Vendor stall' if r['type']=='Vendor' else 'Attendee seat' }}</span>
+          {% if r['type']=='Vendor' and r['notes'] %}
+          <div class="muted" style="font-size:11px; margin-top:3px; max-width:220px;">{{ r['notes'] }}</div>
+          {% endif %}
+        </td>
+        <td>{{ r['date'] }}</td>
+        <td><span class="pill {{ 'open' if r['status']=='Confirmed' else ('pending' if r['status']=='Pending' else 'closed') }}">{{ r['status'] }}</span></td>
+        <td class="row-actions">
+          {% if can('reservations') == 'full' and r['status']=='Pending' %}
+          <form class="inline" method="post" action="{{ url_for('reservation_status', res_id=r['id']) }}">
+            <input type="hidden" name="status" value="Confirmed">
+            <button class="btn sm" type="submit">Approve</button>
+          </form>
+          {% endif %}
+          {% if can('reservations') in ['full','own'] and r['status'] != 'Cancelled' %}
+          <form class="inline" method="post" action="{{ url_for('reservation_status', res_id=r['id']) }}">
+            <input type="hidden" name="status" value="Cancelled">
+            <button class="btn danger sm" type="submit">Cancel</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">No reservations yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

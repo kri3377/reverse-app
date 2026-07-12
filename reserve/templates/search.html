@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block heading %}Search &amp; Filter{% endblock %}
+{% block tagline %}Find the right event fast, by name, category, date or location.{% endblock %}
+{% block content %}
+
+<form method="get" action="{{ url_for('search_page') }}" class="search-bar">
+  <input type="text" name="q" value="{{ keyword }}" placeholder="Search by name or description…" onchange="this.form.submit()">
+  <select name="category" onchange="this.form.submit()">
+    <option value="">All categories</option>
+    {% for c in categories %}
+    <option value="{{ c }}" {{ 'selected' if c==category }}>{{ c }}</option>
+    {% endfor %}
+  </select>
+  <select name="sort" onchange="this.form.submit()">
+    <option value="date" {{ 'selected' if sort=='date' }}>Sort: Date</option>
+    <option value="name" {{ 'selected' if sort=='name' }}>Sort: Name</option>
+    <option value="capacity" {{ 'selected' if sort=='capacity' }}>Sort: Capacity</option>
+  </select>
+</form>
+
+<div class="card">
+  {% if results %}
+  <table>
+    <thead><tr><th>Event</th><th>Category</th><th>Date</th><th>Venue</th><th>Capacity</th></tr></thead>
+    <tbody>
+      {% for e in results %}
+      <tr>
+        <td><b>{{ e['name'] }}</b></td>
+        <td>{{ e['category'] }}</td>
+        <td>{{ e['date'] }}</td>
+        <td>{{ (e['venue_name'] ~ ' · ' ~ e['venue_address']) if e['venue_name'] else '—' }}</td>
+        <td>{{ e['capacity'] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">No events match that search.</div>
+  {% endif %}
+</div>
+{% endblock %}

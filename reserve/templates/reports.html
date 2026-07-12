@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block heading %}Reports{% endblock %}
+{% block tagline %}Event, financial, attendance and activity summaries.{% endblock %}
+{% block content %}
+
+<div class="grid g3">
+  <div class="card stat"><div class="num">{{ total_events }}</div><div class="lbl">Total events</div></div>
+  <div class="card stat"><div class="num">NPR {{ '{:,.0f}'.format(total_revenue) }}</div><div class="lbl">Payments collected</div></div>
+  <div class="card stat"><div class="num">{{ total_attendance }}</div><div class="lbl">Attendees checked in</div></div>
+</div>
+
+<div class="section-title"><h2>Events by category</h2></div>
+<div class="card">
+  {% for row in by_category %}
+  <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+    <div style="width:110px; font-size:13px;">{{ row['category'] }}</div>
+    <div style="flex:1; background:var(--surface3); border-radius:6px; overflow:hidden; height:14px;">
+      <div style="width:{{ (row['n'] / max_cat * 100)|round(1) }}%; background:var(--accent); height:100%;"></div>
+    </div>
+    <div style="width:20px; text-align:right; font-size:12.5px;" class="muted">{{ row['n'] }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="section-title"><h2>User activity</h2></div>
+<div class="card">
+  <table>
+    <thead><tr><th>User</th><th>Role</th><th>Reservations</th><th>Feedback given</th></tr></thead>
+    <tbody>
+      {% for u in user_activity %}
+      <tr>
+        <td>{{ u['name'] }}</td>
+        <td><span class="badge-role">{{ u['role'] }}</span></td>
+        <td>{{ u['res_count'] }}</td>
+        <td>{{ u['fb_count'] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

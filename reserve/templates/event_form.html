@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit event' if event else 'New event' }}{% endblock %}
+{% block heading %}{{ 'Edit event' if event else 'Create event' }}{% endblock %}
+{% block tagline %}{{ 'Update the details below.' if event else 'Fill in the details to publish a new event.' }}{% endblock %}
+{% block content %}
+
+<div class="card" style="max-width:560px;">
+  <form method="post">
+    <label class="f">Event name</label>
+    <input type="text" name="name" value="{{ event['name'] if event else '' }}" required>
+
+    <label class="f">Description</label>
+    <textarea name="description" rows="2">{{ event['description'] if event else '' }}</textarea>
+
+    <div class="form-grid">
+      <div><label class="f">Date</label><input type="date" name="date" value="{{ event['date'] if event else '' }}" required></div>
+      <div><label class="f">Time</label><input type="time" name="time" value="{{ event['time'] if event else '' }}" required></div>
+    </div>
+
+    <div class="form-grid">
+      <div>
+        <label class="f">Venue</label>
+        <select name="venue_id">
+          {% for v in venues %}
+          <option value="{{ v['id'] }}" {{ 'selected' if event and event['venue_id']==v['id'] }}>{{ v['name'] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="f">Category</label>
+        <select name="category">
+          {% for c in ['Conference','Wedding','Expo','Cultural','Concert','Workshop'] %}
+          <option {{ 'selected' if event and event['category']==c }}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div><label class="f">Capacity</label><input type="number" name="capacity" value="{{ event['capacity'] if event else 100 }}" min="1" required></div>
+      <div>
+        <label class="f">Status</label>
+        <select name="status">
+          <option {{ 'selected' if not event or event['status']=='Open' }}>Open</option>
+          <option {{ 'selected' if event and event['status']=='Closed' }}>Closed</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-top:20px; display:flex; gap:10px; justify-content:flex-end;">
+      <a class="btn secondary" href="{{ url_for('events_list') }}">Cancel</a>
+      <button class="btn" type="submit">{{ 'Save changes' if event else 'Publish event' }}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

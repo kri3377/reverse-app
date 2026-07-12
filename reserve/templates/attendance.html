@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Attendance{% endblock %}
+{% block heading %}Attendance &amp; Check-in{% endblock %}
+{% block tagline %}Track who showed up, in real time, on the day of the event.{% endblock %}
+{% block content %}
+
+<div class="card">
+  <form method="get" action="{{ url_for('attendance_page') }}">
+    <label class="f">Event</label>
+    <select name="event_id" onchange="this.form.submit()">
+      {% for e in events %}
+      <option value="{{ e['id'] }}" {{ 'selected' if e['id']==event_id }}>{{ e['name'] }}</option>
+      {% endfor %}
+    </select>
+  </form>
+
+  <div class="garland"><div class="line"></div><div class="dot"></div><div class="line"></div></div>
+
+  {% if rows %}
+  <table>
+    <thead><tr><th>Attendee</th><th>Reservation ID</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>
+        <td>{{ row.reservation['user_name'] }}</td>
+        <td class="muted">#{{ row.reservation['id'] }}</td>
+        <td>
+          <span class="pill {{ 'open' if row.attendance['checked_in'] else 'pending' }}">
+            {{ 'Checked in · ' ~ row.attendance['time'] if row.attendance['checked_in'] else 'Not arrived' }}
+          </span>
+        </td>
+        <td>
+          {% if not row.attendance['checked_in'] and can('attendance') == 'full' %}
+          <form class="inline" method="post" action="{{ url_for('attendance_checkin', att_id=row.attendance['id']) }}">
+            <button class="btn sm" type="submit">Check in</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div style="margin-top:14px;">
+    <a class="btn secondary sm" href="{{ url_for('attendance_report', event_id=event_id) }}">Download attendance report</a>
+  </div>
+  {% else %}
+  <div class="empty">No confirmed reservations for this event yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

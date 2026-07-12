@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Venues{% endblock %}
+{% block heading %}Venues{% endblock %}
+{% block tagline %}Keep venue details and availability accurate for planning.{% endblock %}
+{% block content %}
+
+<div class="section-title">
+  <h2>Venues ({{ venues|length }})</h2>
+  {% if can('venues') == 'full' %}
+  <a class="btn" href="{{ url_for('venue_new') }}">+ Add venue</a>
+  {% endif %}
+</div>
+
+<div class="grid g3">
+  {% for v in venues %}
+  <div class="card">
+    <h3 style="font-size:16.5px; font-weight:600;">{{ v['name'] }}</h3>
+    <div class="muted" style="font-size:12.5px; margin:4px 0 10px;">{{ v['address'] }}</div>
+    <div style="font-size:13px; margin-bottom:4px;">Capacity: <b>{{ v['capacity'] }}</b></div>
+    <div style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">{{ v['facilities'] }}</div>
+    <span class="pill {{ 'open' if v['available'] else 'closed' }}">{{ 'Available' if v['available'] else 'Booked' }}</span>
+    {% if can('venues') == 'full' %}
+    <div class="row-actions" style="margin-top:12px;">
+      <a class="btn secondary sm" href="{{ url_for('venue_edit', venue_id=v['id']) }}">Edit</a>
+      <form class="inline" method="post" action="{{ url_for('venue_delete', venue_id=v['id']) }}" onsubmit="return confirm('Remove this venue?');">
+        <button class="btn danger sm" type="submit">Remove</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

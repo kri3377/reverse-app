@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Reserve{% endblock %} — Event Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand"><span class="mark">✺</span><span class="brand-name">Reserve</span></div>
+  <div class="brand-sub">Event Management System</div>
+
+  <div class="nav-group">
+    <div class="nav-label">Overview</div>
+    <a class="nav-btn {{ 'active' if active=='dashboard' }}" href="{{ url_for('dashboard') }}"><span class="ic">◆</span> Dashboard</a>
+    <a class="nav-btn {{ 'active' if active=='notifications' }}" href="{{ url_for('notifications_page') }}"><span class="ic">🔔</span> Notifications</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">Operate</div>
+    <a class="nav-btn {{ 'active' if active=='events' }}" href="{{ url_for('events_list') }}"><span class="ic">▤</span> Events</a>
+    <a class="nav-btn {{ 'active' if active=='venues' }}" href="{{ url_for('venues_list') }}"><span class="ic">▦</span> Venues</a>
+    <a class="nav-btn {{ 'active' if active=='reservations' }}" href="{{ url_for('reservations_list') }}"><span class="ic">✎</span> Reservations</a>
+    {% if can('attendance') in ['full','view'] %}
+    <a class="nav-btn {{ 'active' if active=='attendance' }}" href="{{ url_for('attendance_page') }}"><span class="ic">✓</span> Attendance</a>
+    {% endif %}
+    <a class="nav-btn {{ 'active' if active=='feedback' }}" href="{{ url_for('feedback_page') }}"><span class="ic">★</span> Feedback</a>
+  </div>
+  <div class="nav-group">
+    <div class="nav-label">Insight</div>
+    <a class="nav-btn {{ 'active' if active=='search' }}" href="{{ url_for('search_page') }}"><span class="ic">⌕</span> Search &amp; Filter</a>
+    <a class="nav-btn {{ 'active' if active=='reports' }}" href="{{ url_for('reports_page') }}"><span class="ic">▥</span> Reports</a>
+  </div>
+  {% if can('users') == 'full' %}
+  <div class="nav-group">
+    <div class="nav-label">Administration</div>
+    <a class="nav-btn {{ 'active' if active=='users' }}" href="{{ url_for('users_page') }}"><span class="ic">⚙</span> Users &amp; Roles</a>
+  </div>
+  {% endif %}
+
+  <div class="role-box">
+    <div class="who"><b>{{ current_user['name'] }}</b><br>{{ current_user['email'] }}</div>
+    <div class="who" style="margin-top:6px;">Role: <b>{{ current_user['role'] }}</b></div>
+    <a class="logout-link" href="{{ url_for('logout') }}">Sign out</a>
+  </div>
+</aside>
+
+<main>
+  <div class="topbar">
+    <div>
+      <h1>{% block heading %}{% endblock %}</h1>
+      <div class="tag">{% block tagline %}{% endblock %}</div>
+    </div>
+    <a class="bell" href="{{ url_for('notifications_page') }}">Alerts
+      {% if unread_count %}<span class="count">{{ unread_count }}</span>{% endif %}
+    </a>
+  </div>
+  <div class="garland"><div class="line"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="line"></div></div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</main>
+
+</body>
+</html>

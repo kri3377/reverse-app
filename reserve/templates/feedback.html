@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Feedback{% endblock %}
+{% block heading %}Feedback &amp; Ratings{% endblock %}
+{% block tagline %}See how each event landed, and respond where it helps.{% endblock %}
+{% block content %}
+
+{% if can('feedback') == 'own' %}
+<div class="section-title"><h2>Leave feedback</h2></div>
+<div class="card">
+  {% if eligible_events %}
+  <form method="post" action="{{ url_for('feedback_new') }}">
+    <label class="f">Event</label>
+    <select name="event_id">
+      {% for e in eligible_events %}
+      <option value="{{ e['id'] }}">{{ e['name'] }}</option>
+      {% endfor %}
+    </select>
+    <label class="f">Rating</label>
+    <select name="rating">
+      {% for n in [5,4,3,2,1] %}
+      <option value="{{ n }}">{{ n }} star{{ 's' if n>1 }}</option>
+      {% endfor %}
+    </select>
+    <label class="f">Comment</label>
+    <textarea name="comment" rows="2" placeholder="How was the event?"></textarea>
+    <div style="margin-top:12px;"><button class="btn sm" type="submit">Submit feedback</button></div>
+  </form>
+  {% else %}
+  <div class="empty">Attend a confirmed event to leave feedback.</div>
+  {% endif %}
+</div>
+{% endif %}
+
+<div class="section-title"><h2>Feedback ({{ feedback_rows|length }})</h2></div>
+<div class="card">
+  {% if feedback_rows %}
+    {% for f in feedback_rows %}
+    <div style="padding:12px 0; border-bottom:1px solid var(--border);">
+      <div style="display:flex; justify-content:space-between;">
+        <b>{{ f['event_name'] }}</b>
+        <span class="stars">{{ '★' * f['rating'] }}{{ '☆' * (5 - f['rating']) }}</span>
+      </div>
+      <div class="muted" style="font-size:12px; margin:2px 0 6px;">{{ f['user_name'] }}</div>
+      <div style="font-size:13.5px;">{{ f['comment'] }}</div>
+      {% if f['response'] %}
+      <div style="margin-top:8px; padding:8px 10px; background:var(--surface3); border-radius:8px; font-size:12.5px;">
+        <b>Organizer reply:</b> {{ f['response'] }}
+      </div>
+      {% elif can('feedback') in ['respond','full'] %}
+      <form method="post" action="{{ url_for('feedback_respond', fb_id=f['id']) }}" style="margin-top:8px; display:flex; gap:8px;">
+        <input type="text" name="response" placeholder="Write a response…" required>
+        <button class="btn sm" type="submit">Reply</button>
+      </form>
+      {% endif %}
+    </div>
+    {% endfor %}
+  {% else %}
+  <div class="empty">No feedback submitted yet.</div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block heading %}Notifications{% endblock %}
+{% block tagline %}Booking, reminder, cancellation and payment alerts.{% endblock %}
+{% block content %}
+
+<div class="card">
+  {% if notifications %}
+    {% for n in notifications %}
+    <div class="notif-item">
+      <div><b>{{ n['type'] }}</b> — {{ n['message'] }}</div>
+      <div class="t">{{ n['created_at'] }}</div>
+    </div>
+    {% endfor %}
+  {% else %}
+  <div class="empty">You're all caught up — no notifications.</div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register — Reserve</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="brand"><span class="mark">✺</span><span class="brand-name">Reserve</span></div>
+    <h1>Create your account</h1>
+    <div class="sub">Register as an Attendee or a Vendor — Organizer/Staff/Admin accounts are set up by an Admin.</div>
+
+    <div class="role-tabs role-tabs-sm">
+      {% for r in roles %}
+      <a class="role-tab {{ 'active' if r == role }}" href="{{ url_for('register', role=r) }}">{{ r }}</a>
+      {% endfor %}
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}" style="margin-top:14px;">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="post">
+      <input type="hidden" name="role" value="{{ role }}">
+      <label class="f">Full name</label>
+      <input type="text" name="name" required autofocus>
+      <label class="f">Email</label>
+      <input type="email" name="email" required>
+      <label class="f">Password</label>
+      <input type="password" name="password" minlength="6" required>
+      <div class="helper" style="margin-top:6px; font-size:11.5px; color:var(--muted);">At least 6 characters.</div>
+      <div style="margin-top:18px;"><button class="btn" style="width:100%;" type="submit">Create {{ role }} account</button></div>
+    </form>
+    <div class="switch">Already registered? <a href="{{ url_for('login') }}">Sign in</a></div>
+  </div>
+</div>
+</body>
+</html>
